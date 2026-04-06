@@ -1,0 +1,9 @@
+{
+  "name": "SkillSwap",
+  "description": "A P2P marketplace for trading skills or purchasing expert sessions with a swipe-based discovery engine.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

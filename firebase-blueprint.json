@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Extended user information for SkillSwap",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "bio": { "type": "string" },
+        "location": { "type": "object", "description": "{lat, lng}" },
+        "skillsToTeach": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Expert"] }
+            }
+          }
+        },
+        "skillsToLearn": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "isVerified": { "type": "boolean" },
+        "trustScore": { "type": "number" },
+        "walletBalance": { "type": "number", "description": "Current credit balance" },
+        "stripeAccountId": { "type": "string", "description": "Stripe Connect ID" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "skillsToTeach", "skillsToLearn", "walletBalance"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A financial movement in the wallet",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["top_up", "payment", "payout", "referral", "refund"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+        "description": { "type": "string" },
+        "stripeSessionId": { "type": "string" },
+        "relatedUserId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "type", "status", "createdAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "A mutual interest between two users",
+      "type": "object",
+      "properties": {
+        "users": { "type": "array", "items": { "type": "string" }, "description": "Array of 2 UIDs" },
+        "type": { "type": "string", "enum": ["barter", "hire"] },
+        "status": { "type": "string", "enum": ["pending", "active", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["users", "type", "status"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message between matched users",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "senderId", "text", "createdAt"]
+    },
+    "Session": {
+      "title": "Expert Session",
+      "description": "A paid or bartered session",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "learnerId": { "type": "string" },
+        "price": { "type": "number", "description": "0 for barter" },
+        "status": { "type": "string", "enum": ["scheduled", "paid", "completed", "disputed"] },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "duration": { "type": "number", "description": "minutes" }
+      },
+      "required": ["matchId", "teacherId", "learnerId", "status"]
+    },
+    "Swipe": {
+      "title": "Swipe",
+      "description": "A user's interest in another user",
+      "type": "object",
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "type": { "type": "string", "enum": ["like", "pass"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["from", "to", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profiles"
+    },
+    "/matches/{matchId}": {
+      "schema": "Match",
+      "description": "Mutual matches"
+    },
+    "/matches/{matchId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Chat messages within a match"
+    },
+    "/sessions/{sessionId}": {
+      "schema": "Session",
+      "description": "Learning sessions"
+    },
+    "/swipes/{swipeId}": {
+      "schema": "Swipe",
+      "description": "User swipes"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Financial transactions"
+    }
+  }
+}
